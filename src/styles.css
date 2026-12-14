@@ -1,0 +1,85 @@
+/* Risograph inks on a print-shop press. System fonts only: the tool works offline. */
+:root { --blue: #2b27d6; --ink: #0e0b3d; --paper: #fdfdf8; --pink: #ff4f9a; --sun: #ffd23f; --mint: #4ee6b0;
+  --display: "Futura", "Avenir Next Condensed", system-ui, sans-serif; --spring: cubic-bezier(.2,1.6,.35,1); color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--blue); color: var(--paper); font: 500 15px/1.45 "Avenir Next", system-ui, sans-serif; overflow-x: hidden; }
+body::before { content: ""; position: fixed; inset: -40px; pointer-events: none; opacity: .22;
+  background: radial-gradient(var(--paper) 1.2px, transparent 1.7px) 0 0 / 14px 14px;
+  -webkit-mask: linear-gradient(135deg, #000, transparent 65%); animation: drift 6s linear infinite; }
+@keyframes drift { to { transform: translate(14px, 14px); } }
+main { position: relative; max-width: 1180px; margin: 0 auto; padding: 28px 24px; display: grid; gap: 32px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
+
+h1 { margin: 0; font: 800 clamp(48px, 7.4vw, 96px)/.92 var(--display); letter-spacing: -.035em; text-shadow: 5px 5px 0 var(--pink); }
+h1 .line { display: block; white-space: nowrap; transform-origin: left bottom; transition: transform .5s var(--spring); }
+h1 i { display: inline-block; font-style: normal; white-space: pre; animation: slam .6s var(--spring) backwards; animation-delay: calc(var(--n) * 45ms); }
+@keyframes slam { from { opacity: 0; transform: translateY(-120px) rotate(-25deg) scale(1.6); } }
+body.squash h1 .line:last-child { transform: scaleY(.74); }
+body.squash.hard h1 .line:last-child { transform: scaleY(.52); }
+
+#drop { display: block; position: relative; height: 430px; margin-top: 20px; cursor: pointer; border-radius: 24px; border: 3px dashed transparent; transition: border-color .2s, background .2s, transform .3s var(--spring); }
+#drop:hover, #drop:focus-within { border-color: var(--paper); }
+#drop.over { border-color: var(--sun); background: #ffffff1f; transform: scale(1.03); }
+#picker { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.hint { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-weight: 700; font-size: 17px; }
+
+.platen { position: absolute; left: 12%; right: 12%; top: 18px; height: 34px; z-index: 2; background: var(--pink); border: 3px solid var(--ink); border-radius: 8px; box-shadow: 0 8px 0 var(--ink); transition: transform .55s var(--spring); pointer-events: none; }
+.platen::before { content: ""; position: absolute; left: calc(50% - 17px); bottom: 100%; width: 34px; height: 400px; border: 3px solid var(--ink); border-bottom: 0;
+  background: repeating-linear-gradient(170deg, var(--sun) 0 9px, #e0a800 9px 14px); }
+body.squash .platen { transform: translateY(46px); }
+body.squash.hard .platen { transform: translateY(80px); }
+body.working .platen { animation: pump .5s ease-in-out infinite alternate; }
+body.slammed .platen { animation: smash .7s cubic-bezier(.5,0,.2,1); }
+@keyframes pump { to { transform: translateY(100px); } }
+@keyframes smash { 35%, 55% { transform: translateY(165px); } }
+#drop { overflow: hidden; }
+
+.stage { position: absolute; inset: 0; perspective: 1100px; pointer-events: none; }
+.stack { position: absolute; left: 50%; top: 66%; width: 0; height: 0; transform-style: preserve-3d;
+  transform: rotateX(calc(60deg + var(--ty, 0deg))) rotateZ(calc(-36deg + var(--tx, 0deg))); transition: transform .25s ease-out; }
+.sheet { position: absolute; left: -85px; top: -110px; width: 170px; height: 220px; padding: 14px; color: var(--ink); background: var(--c, var(--paper)); border: 3px solid var(--ink); border-radius: 4px 26px 4px 4px;
+  transform: translateZ(var(--z)); transition: transform .6s var(--spring), background .3s; box-shadow: -7px 7px 0 #0e0b3d55; }
+.sheet b { display: block; font: 800 54px/1 var(--display); }
+.sheet small { display: block; font-weight: 700; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sheet::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 18px; height: 74px; opacity: .3; background: repeating-linear-gradient(var(--ink) 0 5px, transparent 5px 17px); }
+.sheet.in { animation: fly .8s var(--spring); }
+@keyframes fly { from { opacity: 0; transform: translate3d(-340px, 220px, 520px) rotate(-120deg); } }
+.ghost { opacity: .85; animation: hover 3.2s ease-in-out infinite alternate; animation-delay: calc(var(--n) * -.8s); }
+@keyframes hover { to { transform: translateZ(calc(var(--z) * 1.9)) rotate(calc(var(--n) * 7deg - 7deg)); } }
+body.working .stack { animation: shake .12s linear infinite; }
+@keyframes shake { 25% { margin-left: 4px; } 75% { margin-left: -4px; } }
+
+.panel { background: var(--paper); color: var(--ink); border: 3px solid var(--ink); border-radius: 22px; box-shadow: 14px 14px 0 var(--ink); padding: 22px; }
+.panel > p:first-child { margin: 0 0 12px; }
+ol { list-style: none; margin: 0 0 18px; padding: 0 4px 0 0; max-height: 300px; overflow-y: auto; overflow-x: hidden; }
+li { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 8px 8px 8px 12px; border: 2px solid var(--ink); border-radius: 12px; background: var(--c); cursor: grab; }
+li.dragging { opacity: .4; }
+li.target { outline: 4px solid var(--blue); outline-offset: -4px; }
+li span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
+li em { display: block; font-style: normal; font-weight: 500; font-size: 12px; }
+button { font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; }
+li button { width: 32px; height: 32px; flex: none; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); transition: transform .25s var(--spring); }
+li button:hover:enabled { transform: scale(1.22) rotate(-8deg); }
+button:disabled { cursor: default; opacity: .35; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+.toggle { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; cursor: pointer; font-weight: 700; }
+.toggle input { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 30px; margin: 0; border: 3px solid var(--ink); border-radius: 30px; cursor: pointer;
+  background: radial-gradient(circle, var(--ink) 9px, transparent 10px) 0 50% / 24px 24px no-repeat var(--paper); transition: background-position .35s var(--spring), background-color .2s; }
+.toggle input:checked { background-position: 100% 50%; background-color: var(--mint); }
+.toggle input:disabled { opacity: .3; cursor: default; }
+.field { display: block; margin: 16px 0; font-weight: 700; }
+#name { display: block; width: 100%; margin-top: 6px; padding: 11px 14px; font: inherit; color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 12px; transition: box-shadow .25s var(--spring); }
+#name:focus { box-shadow: 6px 6px 0 var(--sun); }
+#merge { width: 100%; padding: 18px; font: 800 22px var(--display); background: var(--sun); border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 8px 0 var(--ink); transition: transform .15s, box-shadow .15s; }
+#merge:enabled:hover { transform: translateY(-3px); box-shadow: 0 11px 0 var(--ink); animation: wobble .5s; }
+#merge:enabled:active { transform: translateY(8px); box-shadow: 0 0 0 var(--ink); }
+@keyframes wobble { 30% { rotate: -1.5deg; } 65% { rotate: 1.2deg; } }
+#status { min-height: 1.5em; margin: 18px 0 0; font-weight: 700; }
+#quit { margin-top: 10px; padding: 0; border: 0; background: none; text-decoration: underline; }
+
+.stamp { position: fixed; left: 28%; top: 55%; z-index: 5; padding: 12px 28px; font: 800 clamp(36px, 6vw, 64px) var(--display); color: var(--ink); background: var(--mint); border: 5px solid var(--ink); border-radius: 18px; pointer-events: none; translate: -50% -50%; }
+.scrap { position: fixed; z-index: 4; width: 14px; height: 18px; border: 2px solid var(--ink); pointer-events: none; }
+.bye { display: grid; place-items: center; height: 100vh; padding: 24px; text-align: center; font: 800 32px var(--display); animation: slam .7s var(--spring); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
