@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>Domains</key><dict><key>Applications</key><true/><key>Printing</key><true/></dict>
+<key>FilterData</key><dict><key>ColorSettings</key><dict><key>ImageSettings</key><dict>
+<key>Compression Quality</key><real>0.5</real>
+<key>ImageCompression</key><string>ImageJPEGCompress</string>
+<key>ImageScaleSettings</key><dict>
+<key>ImageScaleFactor</key><real>1</real><key>ImageScaleInterpolate</key><true/>
+<key>ImageSizeMax</key><integer>2000</integer><key>ImageSizeMin</key><integer>0</integer>
+</dict></dict></dict></dict>
+<key>FilterType</key><integer>1</integer>
+<key>Name</key><string>PDF Tools compress</string>
+</dict></plist>
